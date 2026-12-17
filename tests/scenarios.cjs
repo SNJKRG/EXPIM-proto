@@ -1,0 +1,26 @@
+// Набор примеров для следующей итерации интерфейса. Все деньги в копейках.
+'use strict';
+const assert = require('node:assert/strict');
+const {seed, report, change, totals, budget} = require('../src/ledger');
+const initial = seed();
+const after = (id,patch) => change(initial,{...initial.find(r=>r.id===id),...patch}).after;
+const summary = report(initial);
+const group = (key,value) => totals(summary.rows.filter(row=>row[key]===value));
+const ozon=group('market','Ozon'),wb=group('market','WB');
+assert.deepEqual([ozon.expense,ozon.profit,wb.expense,wb.profit],[99000,141000,30000,20000]);
+assert.ok(ozon.expense/ozon.revenue < wb.expense/wb.revenue);
+assert.equal(group('sku','A').profit,85000);
+assert.deepEqual([summary.total.commission,summary.total.shipping,summary.total.ads],[69000,27000,33000]);
+const a=after(2,{price:110000});
+assert.deepEqual(a.sales.map(x=>x.profit),[55000,10000,76000]);
+assert.deepEqual([a.bought,a.spent,a.stock],[710000,420000,290000]);
+assert.equal(after(4,{price:137500}).sales[0].profit/2,20000);
+const loss=after(4,{price:90000});
+assert.deepEqual([loss.sales[0].profit,loss.total.profit],[-55000,41000]);
+const negative=after(4,{price:50000}).total;
+assert.deepEqual([negative.profit,negative.margin.toFixed(2)],[-39000,'-7.96']);
+assert.deepEqual([25,30,50].map(goal=>budget(summary.total,goal).limit),[117500,83000,-55000]);
+const last=change(initial,{...initial[4],id:7,date:'2026-12-07',price:150050,commission:10050,shipping:0,ads:0}).after;
+assert.deepEqual([last.total.profit,last.stock,last.left],[201000,180000,3]);
+assert.deepEqual(initial,seed());
+console.log('Verified expense shares, revisions, parity, losses, goals and exact stock depletion');

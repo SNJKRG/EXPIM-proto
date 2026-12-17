@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+dist/
+EXPIM.html
+.env
+.env.*
+*.log
+*.sqlite
+*.sqlite3
+*.db
+expim-v*.json
+coverage/
+playwright-report/
+test-results/
